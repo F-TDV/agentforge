@@ -1,107 +1,138 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useWorkflowStore } from '@/store/workflow-store';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Send, Bot, User, Loader2, RefreshCcw, Sparkles } from 'lucide-react';
+import { Send, Bot, User, Loader2, RefreshCcw, Sparkles, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ChatMessage } from '@/types';
+import { generateId } from '@/lib/utils';
+import { WorkflowExecutor } from '@/lib/workflow-engine';
 
 export function ChatPreview() {
   const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const executorRef = useRef<WorkflowExecutor | null>(null);
 
   const {
-    chatMessages,
-    addChatMessage,
-    clearChat,
-    isExecuting,
-    setIsExecuting,
     agentName,
     systemPrompt,
-    nodes
+    nodes,
+    edges
   } = useWorkflowStore();
 
+  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages]);
+  }, [messages]);
 
-  const simulateAgentResponse = async (userMessage: string) => {
+  // Initialize executor when workflow changes
+  const initializeExecutor = useCallback(() => {
+    const workflow = { nodes, edges };
+    executorRef.current = new WorkflowExecutor(workflow, systemPrompt);
+  }, [nodes, edges, systemPrompt]);
+
+  // Start the workflow when first loaded
+  const startWorkflow = useCallback(async () => {
+    initializeExecutor();
+
+    if (!executorRef.current) return;
+
+    setIsExecuting(true);
+    setError(null);
+
+    try {
+      const response = await executorRef.current.start();
+      if (response) {
+        const assistantMessage: ChatMessage = {
+          id: generateId(),
+          role: 'assistant',
+          content: response,
+          timestamp: new Date().toISOString()
+        };
+        setMessages([assistantMessage]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to start workflow');
+    } finally {
+      setIsExecuting(false);
+    }
+  }, [initializeExecutor]);
+
+  // Send a message and process through workflow
+  const sendMessage = useCallback(async (content: string) => {
+    if (!content.trim() || isExecuting) return;
+
+    setError(null);
+
+    // Add user message
+    const userMessage: ChatMessage = {
+      id: generateId(),
+      role: 'user',
+      content,
+      timestamp: new Date().toISOString()
+    };
+    setMessages(prev => [...prev, userMessage]);
     setIsExecuting(true);
 
-    // Simulate agent thinking
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      // Initialize executor if needed
+      if (!executorRef.current) {
+        initializeExecutor();
+      }
 
-    // Generate a contextual response based on workflow nodes
-    const actionNodes = nodes.filter((n) => n.type !== 'start' && n.type !== 'end');
-    const capabilities = actionNodes.map((n) => n.data.label).join(', ');
+      if (!executorRef.current) {
+        throw new Error('Failed to initialize workflow executor');
+      }
 
-    let response = '';
+      // Process through workflow
+      const response = await executorRef.current.processUserInput(content);
 
-    if (userMessage.toLowerCase().includes('help') || userMessage.toLowerCase().includes('what can you do')) {
-      response = `Hi! I'm ${agentName}. I can help you with: ${capabilities || 'various tasks'}. What would you like me to do?`;
-    } else if (userMessage.toLowerCase().includes('email')) {
-      const emailNode = nodes.find((n) => n.type === 'send_email');
-      if (emailNode) {
-        response = `I can send emails for you! Would you like me to draft an email? Just let me know the recipient and what you'd like to say.`;
-      } else {
-        response = `I don't have email capabilities configured in my workflow yet. You can add a "Send Email" node to enable this feature.`;
-      }
-    } else if (userMessage.toLowerCase().includes('calendar') || userMessage.toLowerCase().includes('meeting') || userMessage.toLowerCase().includes('schedule')) {
-      const calendarNode = nodes.find((n) => n.type === 'check_calendar');
-      if (calendarNode) {
-        response = `I can check calendars and help schedule meetings! When would you like to meet, and who should I coordinate with?`;
-      } else {
-        response = `I don't have calendar access configured. Add a "Check Calendar" node to my workflow to enable scheduling features.`;
-      }
-    } else if (userMessage.toLowerCase().includes('search') || userMessage.toLowerCase().includes('find') || userMessage.toLowerCase().includes('research')) {
-      const searchNode = nodes.find((n) => n.type === 'search_web');
-      if (searchNode) {
-        response = `I can search the web for information! What topic would you like me to research?`;
-      } else {
-        response = `Web search isn't configured in my workflow. Add a "Search Web" node to enable research capabilities.`;
-      }
-    } else if (userMessage.toLowerCase().includes('slack') || userMessage.toLowerCase().includes('message')) {
-      const slackNode = nodes.find((n) => n.type === 'send_slack');
-      if (slackNode) {
-        response = `I can send Slack messages! Which channel or person should I message?`;
-      } else {
-        response = `Slack integration isn't set up yet. Add a "Send Slack" node to enable messaging.`;
-      }
-    } else {
-      // Generic response
-      const greetings = ['Hello!', 'Hi there!', 'Hey!'];
-      const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
-
-      if (capabilities) {
-        response = `${randomGreeting} I received your message. Based on my configured workflow, I can help with: ${capabilities}. What would you like me to help you with?`;
-      } else {
-        response = `${randomGreeting} I'm still being configured. Add some action nodes to my workflow to give me capabilities!`;
-      }
+      // Add assistant response
+      const assistantMessage: ChatMessage = {
+        id: generateId(),
+        role: 'assistant',
+        content: response,
+        timestamp: new Date().toISOString()
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+      console.error('Chat error:', err);
+    } finally {
+      setIsExecuting(false);
     }
+  }, [isExecuting, initializeExecutor]);
 
-    addChatMessage({
-      role: 'assistant',
-      content: response
-    });
+  // Clear chat and reset workflow
+  const clearChat = useCallback(() => {
+    setMessages([]);
+    setError(null);
+    if (executorRef.current) {
+      executorRef.current.reset();
+    }
+    startWorkflow();
+  }, [startWorkflow]);
 
-    setIsExecuting(false);
-  };
+  // Initialize on first render
+  useEffect(() => {
+    if (messages.length === 0 && nodes.length > 0) {
+      startWorkflow();
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isExecuting) return;
 
-    const userMessage = input.trim();
+    const message = input.trim();
     setInput('');
-
-    addChatMessage({
-      role: 'user',
-      content: userMessage
-    });
-
-    await simulateAgentResponse(userMessage);
+    await sendMessage(message);
   };
 
   return (
@@ -128,13 +159,21 @@ export function ChatPreview() {
           className="text-slate-500 hover:text-slate-700"
         >
           <RefreshCcw className="w-4 h-4 mr-1" />
-          Clear
+          Reset
         </Button>
       </div>
 
+      {/* Error Banner */}
+      {error && (
+        <div className="px-4 py-2 bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
+          <AlertCircle className="w-4 h-4" />
+          {error}
+        </div>
+      )}
+
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {chatMessages.length === 0 ? (
+        {messages.length === 0 && !isExecuting ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-6">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-100 dark:from-violet-900/30 dark:to-indigo-900/30 flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8 text-violet-500" />
@@ -143,12 +182,12 @@ export function ChatPreview() {
               Test Your Agent
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs">
-              Send a message to see how your agent responds based on its workflow
+              Your workflow is being initialized. Add nodes and connect them to see your agent in action!
             </p>
           </div>
         ) : (
           <AnimatePresence initial={false}>
-            {chatMessages.map((message) => (
+            {messages.map((message) => (
               <motion.div
                 key={message.id}
                 initial={{ opacity: 0, y: 10 }}
@@ -175,7 +214,7 @@ export function ChatPreview() {
                 </div>
                 <div
                   className={cn(
-                    'max-w-[80%] rounded-2xl px-4 py-2.5 text-sm',
+                    'max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap',
                     message.role === 'user'
                       ? 'bg-violet-600 text-white rounded-tr-md'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-tl-md'
@@ -198,7 +237,10 @@ export function ChatPreview() {
               <Bot className="w-4 h-4 text-white" />
             </div>
             <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-md px-4 py-2.5">
-              <Loader2 className="w-4 h-4 animate-spin text-violet-500" />
+              <div className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-violet-500" />
+                <span className="text-sm text-slate-500 dark:text-slate-400">Processing...</span>
+              </div>
             </div>
           </motion.div>
         )}
