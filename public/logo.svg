@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#6366f1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon -->
+  <rect x="4" y="8" width="32" height="32" rx="8" fill="url(#logoGradient)"/>
+  <path d="M20 14L17 17L20 20L23 17L20 14Z" fill="white" opacity="0.9"/>
+  <path d="M14 19L11 22L14 25L17 22L14 19Z" fill="white" opacity="0.7"/>
+  <path d="M26 19L23 22L26 25L29 22L26 19Z" fill="white" opacity="0.7"/>
+  <path d="M20 24L17 27L20 30L23 27L20 24Z" fill="white" opacity="0.5"/>
+
+  <!-- Text -->
+  <text x="44" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">
+    <tspan fill="url(#logoGradient)">Agent</tspan><tspan fill="#1e293b">Forge</tspan>
+  </text>
+</svg>

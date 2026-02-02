@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8fafc"/>
+      <stop offset="100%" style="stop-color:#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#6366f1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGradient)"/>
+
+  <!-- Grid Pattern -->
+  <g opacity="0.1">
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#64748b" stroke-width="1"/>
+    <line x1="50" y1="0" x2="50" y2="630" stroke="#64748b" stroke-width="1"/>
+    <line x1="100" y1="0" x2="100" y2="630" stroke="#64748b" stroke-width="1"/>
+    <line x1="150" y1="0" x2="150" y2="630" stroke="#64748b" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="630" stroke="#64748b" stroke-width="1"/>
+    <line x1="250" y1="0" x2="250" y2="630" stroke="#64748b" stroke-width="1"/>
+  </g>
+
+  <!-- Decorative Blobs -->
+  <ellipse cx="100" cy="100" rx="200" ry="200" fill="#8b5cf6" opacity="0.1"/>
+  <ellipse cx="1100" cy="530" rx="250" ry="250" fill="#6366f1" opacity="0.1"/>
+
+  <!-- Logo Icon -->
+  <rect x="520" y="180" width="64" height="64" rx="16" fill="url(#brandGradient)"/>
+  <path d="M552 200L544 208L552 216L560 208L552 200Z" fill="white" opacity="0.9"/>
+  <path d="M540 212L532 220L540 228L548 220L540 212Z" fill="white" opacity="0.7"/>
+  <path d="M564 212L556 220L564 228L572 220L564 212Z" fill="white" opacity="0.7"/>
+  <path d="M552 224L544 232L552 240L560 232L552 224Z" fill="white" opacity="0.5"/>
+
+  <!-- Title -->
+  <text x="600" y="300" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="700" text-anchor="middle">
+    <tspan fill="#8b5cf6">Agent</tspan><tspan fill="#1e293b">Forge</tspan>
+  </text>
+
+  <!-- Subtitle -->
+  <text x="600" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="28" fill="#64748b" text-anchor="middle">
+    Build AI Agents Without Code
+  </text>
+
+  <!-- Tagline -->
+  <text x="600" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#94a3b8" text-anchor="middle">
+    Visual workflow builder • No coding required • Deploy in minutes
+  </text>
+
+  <!-- Workflow Preview -->
+  <g transform="translate(350, 470)">
+    <!-- Start Node -->
+    <rect x="0" y="0" width="80" height="50" rx="10" fill="white" stroke="#22c55e" stroke-width="2"/>
+    <circle cx="40" cy="25" r="12" fill="#dcfce7"/>
+    <text x="40" y="30" font-family="system-ui" font-size="12" fill="#22c55e" text-anchor="middle">▶</text>
+
+    <!-- Arrow 1 -->
+    <line x1="80" y1="25" x2="120" y2="25" stroke="#8b5cf6" stroke-width="2"/>
+    <polygon points="115,20 125,25 115,30" fill="#8b5cf6"/>
+
+    <!-- Action Node -->
+    <rect x="120" y="0" width="80" height="50" rx="10" fill="white" stroke="#3b82f6" stroke-width="2"/>
+    <circle cx="160" cy="25" r="12" fill="#dbeafe"/>
+    <text x="160" y="30" font-family="system-ui" font-size="12" fill="#3b82f6" text-anchor="middle">🔍</text>
+
+    <!-- Arrow 2 -->
+    <line x1="200" y1="25" x2="240" y2="25" stroke="#8b5cf6" stroke-width="2"/>
+    <polygon points="235,20 245,25 235,30" fill="#8b5cf6"/>
+
+    <!-- Decision Node -->
+    <rect x="240" y="0" width="80" height="50" rx="10" fill="white" stroke="#14b8a6" stroke-width="2"/>
+    <circle cx="280" cy="25" r="12" fill="#ccfbf1"/>
+    <text x="280" y="30" font-family="system-ui" font-size="12" fill="#14b8a6" text-anchor="middle">⚡</text>
+
+    <!-- Arrow 3 -->
+    <line x1="320" y1="25" x2="360" y2="25" stroke="#8b5cf6" stroke-width="2"/>
+    <polygon points="355,20 365,25 355,30" fill="#8b5cf6"/>
+
+    <!-- Email Node -->
+    <rect x="360" y="0" width="80" height="50" rx="10" fill="white" stroke="#8b5cf6" stroke-width="2"/>
+    <circle cx="400" cy="25" r="12" fill="#ede9fe"/>
+    <text x="400" y="30" font-family="system-ui" font-size="12" fill="#8b5cf6" text-anchor="middle">✉</text>
+
+    <!-- Arrow 4 -->
+    <line x1="440" y1="25" x2="480" y2="25" stroke="#8b5cf6" stroke-width="2"/>
+    <polygon points="475,20 485,25 475,30" fill="#8b5cf6"/>
+
+    <!-- End Node -->
+    <rect x="480" y="0" width="80" height="50" rx="10" fill="white" stroke="#ef4444" stroke-width="2"/>
+    <circle cx="520" cy="25" r="12" fill="#fee2e2"/>
+    <text x="520" y="30" font-family="system-ui" font-size="12" fill="#ef4444" text-anchor="middle">🏁</text>
+  </g>
+
+  <!-- URL -->
+  <text x="600" y="600" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#94a3b8" text-anchor="middle">
+    agentforge.vercel.app
+  </text>
+</svg>
